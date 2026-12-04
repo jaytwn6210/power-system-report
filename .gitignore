@@ -1,0 +1,10 @@
+node_modules/
+release/
+tmp/
+*.log
+.env
+.env.*
+*.json.bak
+tests/fixtures/
+tests/generate-fixtures.cjs
+tests/jszip.cjs

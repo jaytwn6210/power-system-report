@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>電力系統報表程式｜UI 模板比較</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy-950:#071827; --navy-900:#0b2237; --navy-800:#12344f;
+      --cyan-500:#21b6c7; --cyan-100:#dff7f8; --amber-500:#d8891c;
+      --red-600:#c83232; --red-100:#fff0f0; --green-700:#17704b;
+      --ink:#182733; --muted:#5c6b76; --line:#d9e2e8; --paper:#ffffff;
+      --canvas:#eef3f6; --focus:#006fb9; --radius:16px; --shadow:0 18px 44px rgba(7,24,39,.12);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--canvas);color:var(--ink);font-family:"Segoe UI","Noto Sans TC",Arial,sans-serif;line-height:1.5}
+    button,a{font:inherit}
+    a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    .page-head{background:linear-gradient(135deg,var(--navy-950),var(--navy-800));color:#fff;padding:32px clamp(20px,5vw,72px)}
+    .page-head p{max-width:760px;color:#dceaf1;margin:8px 0 0}
+    .page-head h1{font-size:clamp(26px,4vw,42px);line-height:1.15;margin:0}
+    .jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+    .jump a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:999px}
+    main{width:min(1440px,calc(100% - 32px));margin:30px auto 60px;display:grid;gap:34px}
+    .option{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+    .option-meta{display:flex;gap:22px;align-items:flex-start;justify-content:space-between;padding:24px 28px;border-bottom:1px solid var(--line)}
+    .option-meta h2{margin:0;font-size:24px}.option-meta p{margin:6px 0 0;color:var(--muted);max-width:760px}
+    .tag{white-space:nowrap;background:var(--cyan-100);color:#075e67;padding:7px 11px;border-radius:999px;font-weight:700;font-size:13px}
+    .mock{min-height:650px;background:#f7fafb}
+    .topbar{height:68px;background:var(--navy-950);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:750}.bolt{width:30px;height:30px;border-radius:9px;background:var(--cyan-500);display:grid;place-items:center;color:var(--navy-950)}
+    .ghost{border:1px solid #cbd7de;background:#fff;color:var(--ink);padding:10px 15px;border-radius:10px;font-weight:650}
+    .primary{border:0;background:var(--cyan-500);color:var(--navy-950);padding:11px 17px;border-radius:10px;font-weight:800}
+    .workspace{padding:26px clamp(18px,4vw,44px)}
+    .title-row{display:flex;justify-content:space-between;gap:18px;align-items:end}.title-row h3{margin:0;font-size:28px}.eyebrow{font-size:13px;color:#367184;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 30px}
+    .step{position:relative;padding-top:38px;color:var(--muted);font-size:14px;font-weight:650}.step:before{content:"";position:absolute;top:13px;left:0;right:0;height:3px;background:#d9e2e8}.step:first-child:before{left:50%}.step:last-child:before{right:50%}.step span{position:absolute;top:0;left:calc(50% - 14px);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#d9e2e8;color:#4c5b66;z-index:1}.step.active{color:var(--navy-950)}.step.active:before,.step.done:before{background:var(--cyan-500)}.step.active span,.step.done span{background:var(--cyan-500);color:var(--navy-950)}
+    .panel{border:1px solid var(--line);background:#fff;border-radius:var(--radius);padding:24px}
+    .panel-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.drop{border:2px dashed #83aeb9;border-radius:14px;min-height:220px;display:grid;place-items:center;text-align:center;background:#f4fbfc;padding:24px}.drop strong{display:block;font-size:19px}.drop small{color:var(--muted)}
+    .file{border:1px solid #b9ded2;background:#f2fbf7;border-radius:12px;padding:14px;display:flex;justify-content:space-between;gap:12px;margin-top:12px}.status-ok{color:var(--green-700);font-weight:800}
+    .summary{display:grid;gap:12px}.metric{border:1px solid var(--line);border-radius:12px;padding:16px}.metric b{font-size:24px;display:block}.metric small{color:var(--muted)}
+    .data-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}.data-table th{text-align:left;background:#e8f0f4;padding:11px;border-bottom:2px solid #b9c9d2}.data-table td{padding:11px;border-bottom:1px solid var(--line)}.fail{color:var(--red-600);font-weight:800}.pass{color:var(--green-700);font-weight:800}
+    .actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+    .sidebar-layout{display:grid;grid-template-columns:245px 1fr;min-height:650px}.sidebar{background:var(--navy-950);color:#fff;padding:24px 18px}.sidebar .brand{padding:0 8px 24px}.nav{display:grid;gap:7px}.nav a{color:#dce7ed;text-decoration:none;padding:11px 12px;border-radius:9px}.nav a.active{background:#15425e;color:#fff;border-left:3px solid var(--cyan-500)}.sidebar-foot{margin-top:220px;padding:12px;color:#b8c8d2;font-size:13px}.sidebar-main{background:#f7fafb}.sidebar-main .topbar{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+    .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}.format-card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:22px;min-height:210px;display:flex;flex-direction:column}.format-card .code{font-size:13px;color:#327384;font-weight:800}.format-card h4{font-size:22px;margin:8px 0}.format-card p{color:var(--muted);margin:0}.format-card button{margin-top:auto;align-self:flex-start}.recent{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}.recent-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.recent-row:last-child{border-bottom:0}
+    .caption{padding:14px 28px;background:#fbfcfd;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+    @media(max-width:800px){.option-meta,.title-row{align-items:flex-start;flex-direction:column}.panel-grid,.card-grid{grid-template-columns:1fr}.sidebar-layout{grid-template-columns:1fr}.sidebar{display:none}.mock{min-height:auto}.steps{overflow-x:auto}.step{min-width:130px}.data-scroll{overflow-x:auto}.data-table{min-width:760px}.topbar{padding:0 18px}.workspace{padding:20px 16px}.option-meta{padding:20px}.caption{padding:14px 20px}}
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <h1>電力系統報表程式｜模板比較</h1>
+    <p>以下均為實際瀏覽器渲染的介面示意，用來選擇資訊架構與操作方式；內容與視覺細節會在確認模板後才進入正式實作。</p>
+    <nav class="jump" aria-label="模板快速連結">
+      <a href="#flow">UI-04 步驟流程型</a><a href="#sidebar">UI-01 側邊選單型</a><a href="#cards">UI-03 卡片選單型</a>
+    </nav>
+  </header>
+  <main>
+    <section class="option" id="flow">
+      <div class="option-meta"><div><h2>UI-04 步驟流程型</h2><p>將格式選擇、設備資料、Excel 匯入、結果檢查與 PDF 匯出串成固定順序，最適合避免漏步驟與錯誤輸出。</p></div><span class="tag">建議採用</span></div>
+      <div class="mock">
+        <div class="topbar"><div class="brand"><span class="bolt">⚡</span>電力系統檢測報表</div><button class="ghost">開啟專案檔</button></div>
+        <div class="workspace">
+          <div class="title-row"><div><div class="eyebrow">建立報表</div><h3>匯入設備檢測資料</h3></div><div>設備：PS-2026-014</div></div>
+          <div class="steps" aria-label="進度"><div class="step done"><span>✓</span>1. 選擇格式</div><div class="step active"><span>2</span>2. 匯入 Excel</div><div class="step"><span>3</span>3. 檢查結果</div><div class="step"><span>4</span>4. 匯出 PDF</div></div>
+          <div class="panel panel-grid"><div><h4>格式 02｜Excel 資料</h4><div class="drop"><div><strong>拖放 Excel 至此</strong><small>或使用下方按鈕選擇檔案</small><p><button class="primary">選擇 Excel</button></p></div></div><div class="file"><span>power-source-014.xlsx<br><small>32 筆資料，格式驗證完成</small></span><span class="status-ok">✓ 可匯入</span></div></div><div class="summary"><div class="metric"><small>本次新增</small><b>32 筆</b></div><div class="metric"><small>既有資料</small><b>64 筆</b></div><div class="metric"><small>格式</small><b>02</b></div></div></div>
+          <div class="actions"><button class="ghost">上一步</button><button class="primary">匯入並檢查</button></div>
+        </div>
+      </div><div class="caption">重點：每一步只有一個主要操作，最容易處理匯入驗證、錯誤回復與最後確認。</div>
+    </section>
+    <section class="option" id="sidebar">
+      <div class="option-meta"><div><h2>UI-01 側邊選單型</h2><p>將設備、匯入、判定結果與 PDF 分成獨立模組，適合未來功能大幅增加；目前操作路徑會比步驟型更分散。</p></div><span class="tag">擴充導向</span></div>
+      <div class="mock sidebar-layout">
+        <aside class="sidebar"><div class="brand"><span class="bolt">⚡</span>電力報表</div><nav class="nav"><a href="#">總覽</a><a class="active" href="#">設備資料</a><a href="#">Excel 匯入</a><a href="#">判定結果</a><a href="#">PDF 報表</a></nav><div class="sidebar-foot">本機模式<br>資料未上傳雲端</div></aside>
+        <div class="sidebar-main"><div class="topbar"><strong>設備資料</strong><button class="primary">新增設備</button></div><div class="workspace"><div class="title-row"><div><div class="eyebrow">設備 PS-2026-014</div><h3>格式 02 檢測結果</h3></div><button class="ghost">匯入新資料</button></div><div class="panel" style="margin-top:24px"><div class="data-scroll"><table class="data-table"><thead><tr><th>日期</th><th>Max Reg Voc</th><th>Min Reg Voc</th><th>Max Reg Foc</th><th>THDoc</th><th>狀態</th></tr></thead><tbody><tr><td>2026/11/16</td><td>0.72%</td><td>0.81%</td><td>0.24%</td><td>1.4%</td><td class="pass">Pass</td></tr><tr><td>2026/11/16</td><td>0.91%</td><td class="fail">1.08%</td><td>0.31%</td><td>1.7%</td><td class="fail">Fail</td></tr><tr><td>2026/11/16</td><td>0.64%</td><td>0.59%</td><td>0.28%</td><td>1.2%</td><td class="pass">Pass</td></tr></tbody></table></div></div></div></div>
+      </div><div class="caption">重點：適合大量管理功能，但使用者需要在多個頁面間切換才能完成一次報表。</div>
+    </section>
+    <section class="option" id="cards">
+      <div class="option-meta"><div><h2>UI-03 卡片選單型</h2><p>首頁先讓使用者選 01、02 或 03，再進入對應工作區；格式選擇直覺，但後續匯入與檢查仍需另一套流程。</p></div><span class="tag">入口清楚</span></div>
+      <div class="mock"><div class="topbar"><div class="brand"><span class="bolt">⚡</span>電力系統檢測報表</div><button class="ghost">開啟專案檔</button></div><div class="workspace"><div class="title-row"><div><div class="eyebrow">新增報表</div><h3>選擇報表格式</h3><p style="color:var(--muted);margin:6px 0 0">依本次檢測工作選擇 01、02 或 03。</p></div></div><div class="card-grid"><article class="format-card"><span class="code">FORMAT 01</span><h4>實驗電源 Part 1</h4><p>單一設備報表。電壓 ±3%、頻率 ±2%、THD 5%。</p><button class="primary">使用格式 01</button></article><article class="format-card"><span class="code">FORMAT 02</span><h4>實驗電源 Part 1</h4><p>單一設備報表。電壓 ±1%、頻率 ±1%、THD 2%。</p><button class="primary">使用格式 02</button></article><article class="format-card"><span class="code">FORMAT 03</span><h4>實驗電源 Part 2</h4><p>所有設備彙整報表，檢查 A-B 與 Neutral-to-Ground。</p><button class="primary">使用格式 03</button></article></div><div class="recent"><strong>最近使用</strong><div class="recent-row"><span>PS-2026-014｜格式 02</span><span class="status-ok">已儲存</span></div><div class="recent-row"><span>2026 年設備彙整｜格式 03</span><span>48 筆</span></div></div></div></div>
+      <div class="caption">重點：最容易理解三種格式的差異，可作為步驟型流程的首頁局部模式。</div>
+    </section>
+  </main>
+</body>
+</html>
