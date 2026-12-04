@@ -279,6 +279,11 @@ function groupImportBatches(records) {
 const deleteRecord = (records, recordId) => records.filter((record) => record.id !== recordId);
 const deleteBatch = (records, batchId) => records.filter((record) => recordBatchKey(record) !== batchId);
 
+function replaceImportedSource(existing, sourceFile, replacement) {
+  const key = String(sourceFile).toLocaleLowerCase("zh-Hant");
+  return [...existing.filter((record) => String(record.sourceFile || "").toLocaleLowerCase("zh-Hant") !== key), ...replacement];
+}
+
 const fileNameCollator = new Intl.Collator("zh-Hant", { numeric: true, sensitivity: "base" });
 const compareFileNames = (left, right) => fileNameCollator.compare(String(left?.name ?? left), String(right?.name ?? right));
 
@@ -348,9 +353,9 @@ function render() {
   $("addDeviceBtn").hidden = activeFormat === "03"; $("deviceListLabel").textContent = activeFormat === "03" ? "彙整報表" : "設備"; renderDeviceList();
   const device = activeDevice(); const ready = activeFormat === "03" || Boolean(device);
   $("emptyState").hidden = ready; $("workspaceGrid").hidden = !ready; $("deviceCard").hidden = !ready; $("importCard").hidden = !ready; $("metadataSection").hidden = !ready;
-  if (activeFormat === "03") { renderMetadata(state.format03Metadata); $("pageTitle").textContent = "所有設備統整報表"; $("pageDescription").textContent = "匯入格式 03 Excel；每次匯入會將有量測值的設備列追加至同一份報表。"; setNotice(state.format03Records.length ? `目前已彙整 ${state.format03Records.length} 筆資料。` : "尚未匯入格式 03 Excel。", state.format03Records.length ? "ok" : ""); }
+  if (activeFormat === "03") { renderMetadata(state.format03Metadata); $("pageTitle").textContent = "所有設備統整報表"; $("pageDescription").textContent = "匯入格式 03 Excel；同名檔案再次匯入會更新其結果。"; setNotice(state.format03Records.length ? `目前已彙整 ${state.format03Records.length} 筆資料。` : "尚未匯入格式 03 Excel。", state.format03Records.length ? "ok" : ""); }
   else if (device) {
-    $("pageTitle").textContent = device.name || "未命名設備"; $("pageDescription").textContent = `格式 ${activeFormat}｜同一設備可多次匯入並追加資料。`;
+    $("pageTitle").textContent = device.name || "未命名設備"; $("pageDescription").textContent = `格式 ${activeFormat}｜不同檔案會累積，同名檔案會更新結果。`;
     renderMetadata(device);
     setNotice(device.records.length ? `此設備已有 ${device.records.length} 筆累積資料。` : "等待匯入 Excel。", device.records.length ? "ok" : "");
   }
@@ -429,12 +434,13 @@ async function importExcelFiles(fileList) {
         const rows = await window.xlsxToRows(file); const records = targetFormat === "03" ? parseFormat03(rows,file.name) : parseFormat12(rows,file.name);
         if (!records.length) throw new Error("找不到可匯入的量測數值");
         const importBatchId = uid(); records.forEach((record) => { record.importBatchId = importBatchId; });
-        if (targetFormat === "03") state.format03Records.push(...records); else targetDevice.records.push(...records);
+        if (targetFormat === "03") state.format03Records = replaceImportedSource(state.format03Records, file.name, records);
+        else targetDevice.records = replaceImportedSource(targetDevice.records, file.name, records);
         importedFileCount += 1; importedRecordCount += records.length;
       } catch (error) { failures.push(`${file.name}（${error.message || "匯入失敗"}）`); }
     }
     $("fileBox").classList.toggle("imported", importedFileCount > 0);
-    const summary = `已依檔名數字排序完成：${importedFileCount} 個檔案、追加 ${importedRecordCount} 筆資料。`;
+    const summary = `已依檔名數字排序完成：${importedFileCount} 個檔案、更新 ${importedRecordCount} 筆資料。`;
     $("fileState").textContent = failures.length ? `${summary} 失敗：${failures.join("、")}` : summary;
     setNotice($("fileState").textContent, failures.length ? "error" : "ok"); renderDeviceList(); renderTable(); $("printResultsBtn").disabled = currentRecords().length === 0;
   } finally { $("excelInput").disabled = false; $("excelInput").value = ""; }

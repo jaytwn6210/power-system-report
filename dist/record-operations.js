@@ -13,5 +13,10 @@ export function groupImportBatches(records) {
 export const deleteRecord = (records, recordId) => records.filter((record) => record.id !== recordId);
 export const deleteBatch = (records, batchId) => records.filter((record) => recordBatchKey(record) !== batchId);
 
+export function replaceImportedSource(existing, sourceFile, replacement) {
+  const key = String(sourceFile).toLocaleLowerCase("zh-Hant");
+  return [...existing.filter((record) => String(record.sourceFile || "").toLocaleLowerCase("zh-Hant") !== key), ...replacement];
+}
+
 const fileNameCollator = new Intl.Collator("zh-Hant", { numeric: true, sensitivity: "base" });
 export const compareFileNames = (left, right) => fileNameCollator.compare(String(left?.name ?? left), String(right?.name ?? right));

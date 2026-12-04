@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { displayFixed, displayNumber, evaluateFormat03, evaluateFormat12, evaluateReasonableness, recordLoadAmps } from "../dist/calculations.js";
 import { analyzeRawPowerData, nearestNominalVoltage, relativeWindowStable } from "../dist/raw-data.js";
-import { compareFileNames, deleteBatch, deleteRecord, groupImportBatches } from "../dist/record-operations.js";
+import { compareFileNames, deleteBatch, deleteRecord, groupImportBatches, replaceImportedSource } from "../dist/record-operations.js";
 
 const format01Pass = evaluateFormat12({vNom:100,vMax:102,vMin:98,fNom:60,fMax:61,fMin:59,thd:4.9},"01");
+assert.deepEqual(replaceImportedSource([{sourceFile:"same.xlsx",id:"old"},{sourceFile:"other.xlsx",id:"keep"}],"SAME.xlsx",[{sourceFile:"SAME.xlsx",id:"new"}]).map((record)=>record.id),["keep","new"],"同一匯入位置應取代，其他來源應保留");
 assert.equal(format01Pass.status,"pass");
 assert.equal(evaluateFormat12({vNom:100,vMax:103,vMin:98,fNom:60,fMax:61,fMin:59,thd:4.9},"01").status,"fail","等於限制值必須 Fail");
 assert.equal(evaluateFormat12({vNom:100,vMax:"",vMin:98,fNom:60,fMax:61,fMin:59,thd:4.9},"01").status,"incomplete");
