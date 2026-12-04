@@ -1,6 +1,6 @@
 {
   "name": "power-system-report",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
@@ -32,14 +32,17 @@
           ]
         }
       ],
-      "artifactName": "PowerSystemReport-Setup-${version}-${arch}.exe"
+      "artifactName": "PowerSystemReport-Setup-${version}-${arch}.exe",
+      "icon": "desktop/assets/Power_System.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "desktop/assets/Power_System.ico",
+      "uninstallerIcon": "desktop/assets/Power_System.ico"
     },
     "publish": [{
       "provider": "github",

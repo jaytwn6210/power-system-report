@@ -15,6 +15,7 @@ const createWindow = () => {
     minHeight: 720,
     show: false,
     backgroundColor: "#f4f7f8",
+    icon: path.join(__dirname, "assets", "Power_System.ico"),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),

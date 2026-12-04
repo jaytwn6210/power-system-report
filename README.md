@@ -10,11 +10,11 @@
 
 ## Windows Setup 安裝版與更新
 
-桌面版與網頁版共用相同介面、計算與報表邏輯，並使用 Windows 原生另存視窗儲存專案檔、原生印表機視窗列印報表。桌面版的版本號以 `package.json` 為唯一來源，目前為 0.2.0。
+桌面版與網頁版共用相同介面、計算與報表邏輯，並使用 Windows 原生另存視窗儲存專案檔、原生印表機視窗列印報表。桌面版的版本號以 `package.json` 為唯一來源，目前為 0.2.1。
 
 - 開發預覽：`npm run desktop`
 - 建立 Setup：`npm run desktop:build`
-- 輸出位置：`release/windows-setup/PowerSystemReport-Setup-0.2.0-x64.exe`
+- 輸出位置：`release/windows-setup/PowerSystemReport-Setup-0.2.1-x64.exe`
 - 已安裝的 Setup 版可在左側「程式更新」區依序檢查、下載、安裝更新。離線或檢查失敗時仍可繼續工作；安裝更新前請先儲存專案檔。
 - 舊的免安裝版沒有更新通道，需手動安裝一次 Setup 才能開始從程式內更新。
 - 使用者自行存放的 JSON 專案檔位於安裝目錄外，不會隨應用程式更新替換。Setup 不包含使用者 Excel、JSON 或測試原始資料。
