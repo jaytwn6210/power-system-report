@@ -24,7 +24,13 @@ jobs:
           if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag must be v$version" }
       - run: npm ci
       - run: npm test
-      - name: Build and publish Setup and update feed
-        run: npx electron-builder --win nsis --publish always
+      - name: Build Setup and update feed
+        run: npx electron-builder --win nsis --publish never
+      - name: Publish one Release with all update assets
+        shell: pwsh
+        run: |
+          $assets = @(Get-ChildItem release/windows-setup -File | Where-Object { $_.Name -eq 'latest.yml' -or $_.Name -like '*.exe' -or $_.Name -like '*.blockmap' } | ForEach-Object FullName)
+          if ($assets.Count -ne 3) { throw "Expected Setup, blockmap, and latest.yml; found $($assets.Count) files" }
+          gh release create $env:GITHUB_REF_NAME $assets --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
