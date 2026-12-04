@@ -28,6 +28,12 @@
 .desktop-update small{font-weight:700;color:var(--muted)}
 .desktop-update p{margin:8px 0 12px;font-size:13px;overflow-wrap:anywhere}
 .desktop-update .btn{width:100%}
+.update-required{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(20,35,42,.72)}
+.update-required-card{width:min(100%,560px);padding:30px;border-radius:16px;background:#fff;box-shadow:0 18px 56px rgba(0,0,0,.22)}
+.update-required-card h2{margin:0 0 12px;font-size:25px}
+.update-required-card p{min-height:50px;margin:0 0 20px;color:var(--muted);overflow-wrap:anywhere}
+.update-required-actions{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:600px){.update-required-actions{display:grid}.update-required-actions .btn{width:100%}}
 .reasonableness-panel{margin:14px 18px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8fafb}
 .reasonableness-label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800}
 .reason-status{white-space:nowrap;font-weight:900}

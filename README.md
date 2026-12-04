@@ -10,17 +10,19 @@
 
 ## Windows Setup 安裝版與更新
 
-桌面版與網頁版共用相同介面、計算與報表邏輯，並使用 Windows 原生另存視窗儲存專案檔、原生印表機視窗列印報表。桌面版的版本號以 `package.json` 為唯一來源，目前為 0.2.1。
+桌面版與網頁版共用相同介面、計算與報表邏輯，並使用 Windows 原生另存視窗儲存專案檔、原生印表機視窗列印報表。桌面版的版本號以 `package.json` 為唯一來源，目前為 0.0.1。
 
 - 開發預覽：`npm run desktop`
 - 建立 Setup：`npm run desktop:build`
-- 輸出位置：`release/windows-setup/PowerSystemReport-Setup-0.2.1-x64.exe`
-- 已安裝的 Setup 版可在左側「程式更新」區依序檢查、下載、安裝更新。離線或檢查失敗時仍可繼續工作；安裝更新前請先儲存專案檔。
+- 輸出位置：`release/windows-setup/PowerSystemReport-Setup-0.0.1-x64.exe`
+- Setup 版啟動時會先檢查 GitHub 最新版本；只有確認目前是最新版才進入工作台。離線或檢查失敗時顯示重試／關閉畫面，工作台不可使用。
+- 若有新版，使用者須在確認面板選擇升級或關閉；下載失敗時可重試。工作期間手動檢查若發現新版，會鎖定工作台，且須先儲存目前專案檔才能升級。
 - 舊的免安裝版沒有更新通道，需手動安裝一次 Setup 才能開始從程式內更新。
+- 舊 Setup 版 `0.2.0`／`0.2.1` 無法自動降版到新的 `0.0.1` 序列；須手動執行一次 `0.0.1` Setup。請先另存專案 JSON。
 - 使用者自行存放的 JSON 專案檔位於安裝目錄外，不會隨應用程式更新替換。Setup 不包含使用者 Excel、JSON 或測試原始資料。
 - 程式未設定程式碼簽章憑證，發行前應完成簽章與獨立舊版升級測試。
 
-以 `v<package.json 版本>` 標籤推送時，GitHub Actions 會執行測試、建置 Windows Setup，並將安裝檔和更新資訊發佈至 GitHub Releases。發行前需確認 `package.json` 的 GitHub 更新來源與目標儲存庫一致。
+僅在使用者要求發布新版 Setup 時，以 `v<package.json 版本>` 標籤推送；GitHub Actions 會執行測試、建置 Windows Setup，並將安裝檔和更新資訊發佈至 GitHub Releases。發行前需確認 `package.json` 的 GitHub 更新來源與目標儲存庫一致。
 
 ## 資料保存
 

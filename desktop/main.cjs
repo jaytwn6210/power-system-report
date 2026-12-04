@@ -5,7 +5,20 @@ const { autoUpdater } = require("electron-updater");
 const { createUpdateController } = require("./update-controller.cjs");
 const updates = createUpdateController({ app, autoUpdater, windows: () => BrowserWindow.getAllWindows() });
 ipcMain.handle("update:get-state", () => updates.getState());
-ipcMain.handle("update:action", (_event, action) => updates.action(action));
+ipcMain.handle("update:action", async (_event, action) => {
+  const state = await updates.action(action);
+  if (action === "check" && updates.canOpenWorkspace()) {
+    for (const window of BrowserWindow.getAllWindows()) openWorkspace(window);
+  }
+  return state;
+});
+ipcMain.handle("app:close", () => app.quit());
+
+const openWorkspace = (window) => {
+  if (!window || window.isDestroyed() || !window.awaitingUpdateGate || !updates.canOpenWorkspace()) return;
+  window.awaitingUpdateGate = false;
+  window.loadFile(path.join(__dirname, "..", "dist", "index.html"));
+};
 
 const createWindow = () => {
   const window = new BrowserWindow({
@@ -25,7 +38,13 @@ const createWindow = () => {
     },
   });
 
-  window.loadFile(path.join(__dirname, "..", "dist", "index.html"));
+  window.awaitingUpdateGate = true;
+  window.loadFile(path.join(__dirname, "launch-gate.html"));
+  window.webContents.once("did-finish-load", async () => {
+    if (!app.isPackaged) { openWorkspace(window); return; }
+    await updates.action("check");
+    openWorkspace(window);
+  });
   window.once("ready-to-show", () => window.show());
   return window;
 };
@@ -42,6 +61,7 @@ ipcMain.handle("project:save", async (_event, { suggestedName, data }) => {
 });
 
 ipcMain.handle("report:print", async (event) => {
+  if (!updates.canOpenWorkspace()) throw new Error("請先完成版本檢查或更新。");
   return new Promise((resolve, reject) => {
     event.sender.print({
       silent: false,

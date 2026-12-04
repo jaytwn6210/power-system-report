@@ -269,8 +269,8 @@ async function saveProject() {
   try {
     if (window.desktopAPI?.saveProject) {
       const result = await window.desktopAPI.saveProject({ suggestedName, data });
-      if (result?.canceled) { setNotice("已取消儲存，畫面資料仍完整保留。"); return; }
-      setNotice(`專案檔已儲存為 ${result?.name || suggestedName}。`, "ok"); return;
+      if (result?.canceled) { setNotice("已取消儲存，畫面資料仍完整保留。"); return false; }
+      setNotice(`專案檔已儲存為 ${result?.name || suggestedName}。`, "ok"); return true;
     }
     if (typeof window.showSaveFilePicker === "function") {
       const handle = await window.showSaveFilePicker({
@@ -278,13 +278,13 @@ async function saveProject() {
         types: [{ description: "電力系統專案檔", accept: { "application/json": [".json"] } }],
       });
       const writable = await handle.createWritable(); await writable.write(blob); await writable.close();
-      setNotice(`專案檔已儲存為 ${handle.name}。`, "ok"); return;
+      setNotice(`專案檔已儲存為 ${handle.name}。`, "ok"); return true;
     }
     const link=document.createElement("a"); link.href=URL.createObjectURL(blob); link.download=suggestedName; link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),1000); setNotice("瀏覽器不支援選擇存放位置，專案檔已下載至預設下載資料夾。", "ok");
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000); setNotice("瀏覽器不支援選擇存放位置，專案檔已下載至預設下載資料夾。", "ok"); return true;
   } catch (error) {
-    if (error?.name === "AbortError") { setNotice("已取消儲存，畫面資料仍完整保留。"); return; }
-    setNotice(`儲存失敗：${error?.message || "無法建立專案檔"}`, "error");
+    if (error?.name === "AbortError") { setNotice("已取消儲存，畫面資料仍完整保留。"); return false; }
+    setNotice(`儲存失敗：${error?.message || "無法建立專案檔"}`, "error"); return false;
   }
 }
 function normalizeStoredVNom(devices) { for (const device of devices) for (const record of device.records || []) { const normalized=nearestNominalVoltage(record.vNom); if (normalized !== null) record.vNom=normalized; } }
@@ -295,23 +295,53 @@ function safeName(value){return String(value).replace(/[\\/:*?"<>|]/g,"-").trim(
 function dateRangeText(start, end) { return start && end ? `${start} ～ ${end}` : start || end || ""; }
 function updateTestedDateRangeValidity() { const start=$("testedDateStart").value; const end=$("testedDateEnd"); end.min=start; end.setCustomValidity(start && end.value && end.value < start ? "結束日期不可早於開始日期。" : ""); }
 
+let currentUpdateState = { phase: "current" };
+let updateLockActive = false;
+let updateProjectSaved = false;
 function renderUpdateState(update) {
+  currentUpdateState = update;
   $("desktopVersion").textContent = `桌面版 ${update.version}`;
   $("updateStatus").textContent = update.message;
   const button = $("updateActionBtn");
-  button.disabled = ["checking", "downloading"].includes(update.phase);
-  button.textContent = update.phase === "available" ? "下載更新" : update.phase === "downloaded" ? "安裝並重新啟動" : "檢查更新";
+  const locked = !["idle", "current", "unavailable"].includes(update.phase);
+  const wasLocked = updateLockActive;
+  updateLockActive = locked;
+  if (locked && !wasLocked) updateProjectSaved = false;
+  button.disabled = locked;
+  button.textContent = "檢查更新";
+  $("updateRequired").hidden = !locked;
+  document.querySelector(".shell").inert = locked;
+  if (!locked) return;
+  const modalAction = $("updateRequiredAction");
+  $("updateRequiredTitle").textContent = update.phase === "available" ? "需要更新後才能使用" : update.phase === "downloading" ? "正在下載更新" : update.phase === "downloaded" ? "更新已準備完成" : "目前無法使用工作台";
+  const saveRequired = Boolean(update.availableVersion) && !updateProjectSaved;
+  $("updateRequiredStatus").textContent = `${update.phase === "error" ? `${update.message} 請重試；版本檢查成功或安裝新版前，工作台無法使用。` : update.message}${saveRequired ? " 請先儲存目前專案檔，再確認升級。" : ""}`;
+  modalAction.textContent = update.phase === "downloaded" ? "安裝並重新啟動" : update.phase === "error" && !update.availableVersion ? "重新檢查" : "確認升級";
+  modalAction.disabled = ["checking", "downloading"].includes(update.phase) || saveRequired;
+  if (!wasLocked) (modalAction.disabled ? $("updateCloseBtn") : modalAction).focus();
 }
 if (window.desktopAPI?.getUpdateState) {
   $("desktopUpdate").hidden = false;
   window.desktopAPI.onUpdateState(renderUpdateState);
   window.desktopAPI.getUpdateState().then(renderUpdateState);
   $("updateActionBtn").addEventListener("click", async () => {
-    const action = $("updateActionBtn").textContent === "下載更新" ? "download" : $("updateActionBtn").textContent === "安裝並重新啟動" ? "install" : "check";
-    if (action === "install" && !confirm("程式將關閉並安裝更新。請先儲存目前的專案檔。是否繼續？")) return;
-    try { renderUpdateState(await window.desktopAPI.updateAction(action)); }
+    try { renderUpdateState(await window.desktopAPI.updateAction("check")); }
     catch (error) { $("updateStatus").textContent = `更新操作失敗：${error?.message || "未知錯誤"}`; }
   });
+  $("updateSaveBtn").addEventListener("click", async () => {
+    const saved = await saveProject();
+    updateProjectSaved = saved;
+    renderUpdateState(currentUpdateState);
+  });
+  $("updateRequiredAction").addEventListener("click", async () => {
+    const action = currentUpdateState.phase === "downloaded" ? "install" : currentUpdateState.phase === "error" && !currentUpdateState.availableVersion ? "check" : "download";
+    try {
+      const result = await window.desktopAPI.updateAction(action);
+      renderUpdateState(result);
+      if (action === "download" && result.phase === "downloaded") renderUpdateState(await window.desktopAPI.updateAction("install"));
+    } catch (error) { $("updateRequiredStatus").textContent = `更新操作失敗：${error?.message || "未知錯誤"}`; }
+  });
+  $("updateCloseBtn").addEventListener("click", () => window.desktopAPI.closeApp());
 }
 
 document.querySelectorAll("[data-format]").forEach((button)=>button.addEventListener("click",()=>selectFormat(button.dataset.format)));

@@ -1,6 +1,6 @@
 {
   "name": "power-system-report",
-  "version": "0.2.1",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
@@ -9,7 +9,7 @@
     "preview": "node scripts/serve.mjs",
     "desktop": "npm run build && electron .",
     "desktop:build": "npm run test && electron-builder --win nsis --publish never",
-    "test": "npm run build && node tests/calculations.test.mjs && node tests/update-controller.test.cjs && node --check dist/app.bundle.js && node --check desktop/main.cjs && node --check desktop/preload.cjs"
+    "test": "npm run build && node tests/calculations.test.mjs && node tests/update-controller.test.cjs && node tests/desktop-startup.test.cjs && node --check dist/app.bundle.js && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/launch-gate.js"
   },
   "build": {
     "appId": "tw.com.perfectlink.power-system-report",
@@ -44,12 +44,14 @@
       "installerIcon": "desktop/assets/Power_System.ico",
       "uninstallerIcon": "desktop/assets/Power_System.ico"
     },
-    "publish": [{
-      "provider": "github",
-      "owner": "jaytwn6210",
-      "repo": "power-system-report",
-      "releaseType": "release"
-    }]
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jaytwn6210",
+        "repo": "power-system-report",
+        "releaseType": "release"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "45.3.3",

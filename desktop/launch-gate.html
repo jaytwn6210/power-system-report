@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>電力系統檢測報表｜版本檢查</title>
+  <link rel="stylesheet" href="launch-gate.css">
+  <script src="launch-gate.js" defer></script>
+</head>
+<body>
+  <main class="gate" aria-labelledby="gateTitle">
+    <div class="brand"><img src="assets/Power_System.ico" alt=""><span>電力系統檢測報表</span></div>
+    <p class="eyebrow">POWER TEST WORKSPACE</p>
+    <h1 id="gateTitle">正在檢查程式版本</h1>
+    <p id="gateStatus" role="status" aria-live="polite">確認目前版本後才會開啟工作台。</p>
+    <p class="version" id="gateVersion"></p>
+    <div class="actions">
+      <button id="gatePrimary" class="primary" type="button" disabled>正在檢查…</button>
+      <button id="gateClose" type="button">關閉程式</button>
+    </div>
+  </main>
+</body>
+</html>

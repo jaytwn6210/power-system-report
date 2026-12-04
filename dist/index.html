@@ -74,6 +74,17 @@
     </main>
   </div>
 
+  <section class="update-required" id="updateRequired" hidden role="alertdialog" aria-modal="true" aria-labelledby="updateRequiredTitle" aria-describedby="updateRequiredStatus">
+    <div class="update-required-card">
+      <h2 id="updateRequiredTitle">正在檢查程式版本</h2>
+      <p id="updateRequiredStatus" role="status" aria-live="polite"></p>
+      <div class="update-required-actions">
+        <button class="btn" id="updateSaveBtn" type="button">先儲存專案檔</button>
+        <button class="btn primary" id="updateRequiredAction" type="button">確認升級</button>
+        <button class="btn" id="updateCloseBtn" type="button">關閉程式</button>
+      </div>
+    </div>
+  </section>
   <section class="print-report" id="printReport" aria-hidden="true"></section>
   <script src="vendor/jszip.min.js"></script>
   <script src="xlsx-parser.js"></script>
