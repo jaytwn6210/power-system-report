@@ -29,7 +29,7 @@ jobs:
       - name: Publish one Release with all update assets
         shell: pwsh
         run: |
-          $assets = @(Get-ChildItem release/windows-setup -File | Where-Object { $_.Name -eq 'latest.yml' -or $_.Name -like '*.exe' -or $_.Name -like '*.blockmap' } | ForEach-Object FullName)
+          $assets = @(& ./scripts/prepare-release-assets.ps1)
           if ($assets.Count -ne 3) { throw "Expected Setup, blockmap, and latest.yml; found $($assets.Count) files" }
           $notes = "docs/releases/$env:GITHUB_REF_NAME.md"
           if (Test-Path $notes) {

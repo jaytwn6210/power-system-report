@@ -32,7 +32,7 @@
           ]
         }
       ],
-      "artifactName": "PowerSystemReport-Setup-${version}-${arch}.exe",
+      "artifactName": "Power System-Setup-v${version}.exe",
       "icon": "desktop/assets/Power_System.ico"
     },
     "nsis": {

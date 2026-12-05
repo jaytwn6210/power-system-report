@@ -14,7 +14,7 @@
 
 - 開發預覽：`npm run desktop`
 - 建立 Setup：`npm run desktop:build`
-- 輸出位置：`release/windows-setup/PowerSystemReport-Setup-1.0.1-x64.exe`
+- 輸出位置：`release/windows-setup/Power System-Setup-v1.0.1.exe`；後續版本僅替換結尾的版本號，例如 `Power System-Setup-v1.0.2.exe`。GitHub 發布資產會使用連字號檔名，與更新資訊檔一致。
 - Setup 版啟動時會先檢查 GitHub 最新版本；只有確認目前是最新版才進入工作台。離線或檢查失敗時顯示重試／關閉畫面，工作台不可使用。
 - 若有新版，使用者須在確認面板選擇升級或關閉；下載失敗時可重試。工作期間手動檢查若發現新版，會鎖定工作台，且須先儲存目前專案檔才能升級。
 - 舊的免安裝版沒有更新通道，需手動安裝一次 Setup 才能開始從程式內更新。
