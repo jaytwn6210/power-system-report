@@ -9,7 +9,7 @@ async function launch({ packaged = true, check }) {
   const handlers = new Map();
   const app = new EventEmitter();
   app.isPackaged = packaged;
-  app.getVersion = () => "0.0.1";
+  app.getVersion = () => "1.0.1";
   app.whenReady = () => Promise.resolve();
   app.quit = () => {};
   const updater = new EventEmitter();
@@ -46,7 +46,7 @@ async function launch({ packaged = true, check }) {
   const current = await launch({ check: (updater) => async () => updater.emit("update-not-available") });
   assert.deepEqual(current.windows[0].loaded, ["launch-gate.html", "index.html"], "最新版才應載入工作台");
 
-  const newer = await launch({ check: (updater) => async () => updater.emit("update-available", { version: "0.0.2" }) });
+  const newer = await launch({ check: (updater) => async () => updater.emit("update-available", { version: "1.0.2" }) });
   assert.deepEqual(newer.windows[0].loaded, ["launch-gate.html"], "發現新版時不得載入工作台");
   assert.equal(newer.handlers.get("update:get-state")().phase, "available");
 
