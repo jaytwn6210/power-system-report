@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>電力系統檢測報表｜版本檢查</title>
   <link rel="stylesheet" href="launch-gate.css">
+  <link rel="stylesheet" href="../dist/update-progress-ui.css">
+  <script src="../dist/update-progress-ui.js" defer></script>
   <script src="launch-gate.js" defer></script>
 </head>
 <body>
@@ -14,6 +16,17 @@
     <h1 id="gateTitle">正在檢查程式版本</h1>
     <p id="gateStatus" role="status" aria-live="polite">確認目前版本後才會開啟工作台。</p>
     <p class="version" id="gateVersion"></p>
+    <section class="download-progress" data-download-progress hidden aria-label="更新進度">
+      <div class="download-progress-head"><span data-progress-stage>下載中</span><strong data-progress-percent>—</strong></div>
+      <div class="download-track" role="progressbar" aria-label="更新檔下載進度" aria-valuemin="0" aria-valuemax="100"><span class="download-fill" data-progress-fill></span></div>
+      <div class="download-metrics">
+        <div><small>已下載</small><strong data-progress-transferred>—</strong></div>
+        <div><small>下載總量</small><strong data-progress-total>—</strong></div>
+        <div><small>下載速度</small><strong data-progress-speed>—</strong></div>
+        <div><small>預估剩餘</small><strong data-progress-eta>—</strong></div>
+      </div>
+      <div class="download-steps" aria-label="更新階段"><span data-step="download">下載</span><span data-step="verify">驗證</span><span data-step="install">安裝</span></div>
+    </section>
     <div class="actions">
       <button id="gatePrimary" class="primary" type="button" disabled>正在檢查…</button>
       <button id="gateClose" type="button">關閉程式</button>

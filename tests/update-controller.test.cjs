@@ -1,11 +1,12 @@
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { createUpdateController } = require("../desktop/update-controller.cjs");
+const { normalizeDownloadProgress } = require("../desktop/download-progress.cjs");
 
 function fixture(packaged = true) {
   const updater = new EventEmitter();
   const sent = [];
-  const app = { isPackaged: packaged, getVersion: () => "1.0.1" };
+  const app = { isPackaged: packaged, getVersion: () => "1.0.2" };
   const controller = createUpdateController({ app, autoUpdater: updater, windows: () => [{ webContents: { send: (...args) => sent.push(args) } }] });
   return { updater, controller, sent };
 }
@@ -20,8 +21,12 @@ function fixture(packaged = true) {
   assert.equal(current.updater.autoInstallOnAppQuit, false);
 
   const newer = fixture();
-  newer.updater.checkForUpdates = async () => { newer.updater.emit("checking-for-update"); newer.updater.emit("update-available", { version: "1.0.2" }); };
-  newer.updater.downloadUpdate = async () => { newer.updater.emit("download-progress", { percent: 48.8 }); newer.updater.emit("update-downloaded", { version: "1.0.2" }); };
+  newer.updater.checkForUpdates = async () => { newer.updater.emit("checking-for-update"); newer.updater.emit("update-available", { version: "1.0.3" }); };
+  newer.updater.downloadUpdate = async () => {
+    newer.updater.emit("download-progress", { transferred: 512, total: 1024, bytesPerSecond: 128, percent: 99 });
+    newer.updater.emit("download-progress", { transferred: 1024, total: 1024, bytesPerSecond: 128, percent: 100 });
+    newer.updater.emit("update-downloaded", { version: "1.0.3" });
+  };
   let installed = false;
   newer.updater.quitAndInstall = () => { installed = true; };
   await newer.controller.action("check");
@@ -29,9 +34,16 @@ function fixture(packaged = true) {
   assert.equal(newer.controller.canOpenWorkspace(), false);
   await newer.controller.action("download");
   assert.equal(newer.controller.getState().phase, "downloaded");
+  assert.ok(newer.sent.some(([, state]) => state.phase === "downloading" && state.progress === null));
+  assert.ok(newer.sent.some(([, state]) => state.phase === "downloading" && state.progress?.percent === 50 && state.progress.etaSeconds === 4));
+  assert.ok(newer.sent.some(([, state]) => state.phase === "verifying" && state.progress?.percent === 100));
   await newer.controller.action("install");
   assert.equal(installed, true);
-  assert.ok(newer.sent.some(([, state]) => state.message.includes("48%")));
+  assert.equal(newer.controller.getState().phase, "installing");
+
+  assert.deepEqual(normalizeDownloadProgress({ transferred: 256, total: 1024, bytesPerSecond: 128, percent: 80 }), { percent: 25, transferred: 256, total: 1024, bytesPerSecond: 128, etaSeconds: 6 });
+  assert.equal(normalizeDownloadProgress({ transferred: 256, total: 0, bytesPerSecond: 0 }).etaSeconds, null);
+  assert.equal(normalizeDownloadProgress({ transferred: null, total: null, bytesPerSecond: null }).percent, null);
 
   const offline = fixture();
   offline.updater.checkForUpdates = async () => { throw new Error("offline"); };

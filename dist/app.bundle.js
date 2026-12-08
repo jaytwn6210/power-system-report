@@ -597,13 +597,15 @@ function renderUpdateState(update) {
   button.textContent = "檢查更新";
   $("updateRequired").hidden = !locked;
   document.querySelector(".shell").inert = locked;
+  window.UpdateProgressUI?.render($("updateRequired").querySelector("[data-download-progress]"), update);
   if (!locked) return;
   const modalAction = $("updateRequiredAction");
-  $("updateRequiredTitle").textContent = update.phase === "available" ? "需要更新後才能使用" : update.phase === "downloading" ? "正在下載更新" : update.phase === "downloaded" ? "更新已準備完成" : "目前無法使用工作台";
+  $("updateRequiredTitle").textContent = update.phase === "available" ? "需要更新後才能使用" : update.phase === "downloading" ? "正在下載更新" : update.phase === "verifying" ? "正在驗證安裝檔" : update.phase === "downloaded" ? "更新已準備完成" : update.phase === "installing" ? "正在啟動安裝" : "目前無法使用工作台";
   const saveRequired = Boolean(update.availableVersion) && !updateProjectSaved;
   $("updateRequiredStatus").textContent = `${update.phase === "error" ? `${update.message} 請重試；版本檢查成功或安裝新版前，工作台無法使用。` : update.message}${saveRequired ? " 請先儲存目前專案檔，再確認升級。" : ""}`;
-  modalAction.textContent = update.phase === "downloaded" ? "安裝並重新啟動" : update.phase === "error" && !update.availableVersion ? "重新檢查" : "確認升級";
-  modalAction.disabled = ["checking", "downloading"].includes(update.phase) || saveRequired;
+  modalAction.textContent = update.phase === "downloaded" ? "安裝並重新啟動" : update.phase === "error" && !update.availableVersion ? "重新檢查" : update.phase === "downloading" ? "正在下載…" : update.phase === "verifying" ? "正在驗證…" : update.phase === "installing" ? "正在安裝…" : "確認升級";
+  modalAction.disabled = ["checking", "downloading", "verifying", "installing"].includes(update.phase) || saveRequired;
+  $("updateSaveBtn").disabled = ["downloading", "verifying", "installing"].includes(update.phase);
   if (!wasLocked) (modalAction.disabled ? $("updateCloseBtn") : modalAction).focus();
 }
 if (window.desktopAPI?.getUpdateState) {
